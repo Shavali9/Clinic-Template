@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic Website Builder</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<main id="dashboard">
+  <header class="dash-head">
+    <div>
+      <h1>Choose a clinic template</h1>
+      <p>Pick a design, then edit every section. Your changes are saved in this browser.</p>
+    </div>
+  </header>
+  <div id="templates" class="templates"></div>
+</main>
+
+<div id="editor" hidden>
+  <header class="topbar">
+    <div class="group">
+      <button class="ghost" data-act="home" title="All templates">&#8592; Templates</button>
+      <input id="siteName" aria-label="Website name">
+    </div>
+    <div class="group seg" role="group" aria-label="Preview device">
+      <button data-device="desktop" aria-pressed="true">Desktop</button>
+      <button data-device="tablet" aria-pressed="false">Tablet</button>
+      <button data-device="mobile" aria-pressed="false">Mobile</button>
+    </div>
+    <div class="group">
+      <span id="status" role="status">Saved</span>
+      <button class="ghost" data-act="undo" title="Undo (Cmd/Ctrl+Z)">&#8630;</button>
+      <button class="ghost" data-act="redo" title="Redo (Shift+Cmd/Ctrl+Z)">&#8631;</button>
+      <button data-act="preview">&#9655; Preview</button>
+      <button data-act="save">Save</button>
+      <button class="primary" data-act="publish">Publish</button>
+      <button class="avatar" data-act="settings" title="Site settings" aria-label="Site settings">SS</button>
+    </div>
+  </header>
+
+  <aside class="left">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-left="add" aria-selected="true">Components</button>
+      <button role="tab" data-left="layers" aria-selected="false">Layers</button>
+    </div>
+    <div id="leftAdd">
+      <input type="search" id="search" placeholder="Search components…" aria-label="Search components">
+      <ul id="cats"></ul>
+    </div>
+    <ol id="layers" hidden></ol>
+  </aside>
+  <div id="flyout" hidden></div>
+
+  <div id="stage">
+    <div id="device"><iframe id="canvas" title="Website canvas"></iframe></div>
+  </div>
+
+  <aside class="right">
+    <div id="propHead">
+      <div class="tabs" id="propTabs" role="tablist"></div>
+      <div id="propTop"></div>
+    </div>
+    <div id="props"></div>
+  </aside>
+</div>
+
+<dialog id="preview">
+  <div class="preview-bar">
+    <strong id="previewName"></strong>
+    <div class="group seg">
+      <button data-pv="desktop">Desktop</button>
+      <button data-pv="tablet">Tablet</button>
+      <button data-pv="mobile">Mobile</button>
+    </div>
+    <div class="group">
+      <button class="primary" id="previewUse" hidden>Select Template</button>
+      <button data-act="closePreview">Close</button>
+    </div>
+  </div>
+  <div class="preview-body"><iframe id="previewFrame" title="Website preview"></iframe></div>
+</dialog>
+
+<dialog id="modal"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="data.js"></script>
+<script src="site-css.js"></script>
+<script src="render.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

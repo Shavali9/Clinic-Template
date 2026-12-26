@@ -1,0 +1,7 @@
+# only the builder and the clinic template are published
+/*
+!/.gitignore
+!/README.md
+!/builder/
+!/html/
+.DS_Store
