@@ -11,6 +11,7 @@
 <main id="dashboard">
   <header class="dash-head">
     <div>
+      <span class="eyebrow">Clinic Website Builder</span>
       <h1>Choose a clinic template</h1>
       <p>Pick a design, then edit every section. Your changes are saved in this browser.</p>
     </div>
@@ -21,21 +22,21 @@
 <div id="editor" hidden>
   <header class="topbar">
     <div class="group">
-      <button class="ghost" data-act="home" title="All templates">&#8592; Templates</button>
+      <button class="ghost" data-act="home" title="All templates" data-icon="back">Templates</button>
       <input id="siteName" aria-label="Website name">
     </div>
     <div class="group seg" role="group" aria-label="Preview device">
-      <button data-device="desktop" aria-pressed="true">Desktop</button>
-      <button data-device="tablet" aria-pressed="false">Tablet</button>
-      <button data-device="mobile" aria-pressed="false">Mobile</button>
+      <button data-device="desktop" aria-pressed="true" data-icon="desktop">Desktop</button>
+      <button data-device="tablet" aria-pressed="false" data-icon="tablet">Tablet</button>
+      <button data-device="mobile" aria-pressed="false" data-icon="mobile">Mobile</button>
     </div>
     <div class="group">
       <span id="status" role="status">Saved</span>
-      <button class="ghost" data-act="undo" title="Undo (Cmd/Ctrl+Z)">&#8630;</button>
-      <button class="ghost" data-act="redo" title="Redo (Shift+Cmd/Ctrl+Z)">&#8631;</button>
-      <button data-act="preview">&#9655; Preview</button>
-      <button data-act="save">Save</button>
-      <button class="primary" data-act="publish">Publish</button>
+      <button class="ghost" data-act="undo" title="Undo (Cmd/Ctrl+Z)" aria-label="Undo" data-icon="undo"></button>
+      <button class="ghost" data-act="redo" title="Redo (Shift+Cmd/Ctrl+Z)" aria-label="Redo" data-icon="redo"></button>
+      <button data-act="preview" data-icon="eye">Preview</button>
+      <button data-act="save" data-icon="save">Save</button>
+      <button class="primary" data-act="publish" data-icon="send">Publish</button>
       <button class="avatar" data-act="settings" title="Site settings" aria-label="Site settings">SS</button>
     </div>
   </header>

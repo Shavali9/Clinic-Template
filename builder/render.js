@@ -47,7 +47,8 @@ const docMeta = (d, k) => [d.speciality && tx('span', k + '.speciality', d.speci
 const docCard = (c) => (d, k) => `<article class="card doc">${im(k + '.image', d.image, d.name, 'face')}<div>${tx('h3', k + '.name', d.name)}<p class="meta">${docMeta(d, k)}</p>${btn('cta', c.cta, d.link, 'sm')}</div></article>`;
 const svcImg = (s, k) => `<article class="card pic">${im(k + '.image', s.image, s.title)}<div>${tx('h3', k + '.title', s.title)}${tx('p', k + '.description', s.description)}</div></article>`;
 const post = c => (n, k) => `<article class="card post">${im(k + '.image', n.image, n.title)}<div>${tx('time', k + '.date', n.date)}${tx('h3', k + '.title', n.title)}${tx('p', k + '.description', n.description)}<a class="link" ${href(n.link)} data-k="cta">${esc(c.cta)}</a></div></article>`;
-const quote = (t, k) => `<figure class="card quote"><blockquote>${tx('p', k + '.quote', t.quote)}</blockquote><figcaption>${tx('strong', k + '.name', t.name)}${tx('span', k + '.note', t.note)}</figcaption></figure>`;
+const mega = c => { const w = String(c.name || '').trim().split(/\s+/)[0].toUpperCase(); return w ? `<svg class="mega" viewBox="0 0 1000 170" aria-hidden="true"><text x="0" y="150" font-size="190" textLength="1000" lengthAdjust="spacingAndGlyphs">${esc(w)}</text></svg>` : ''; };
+const quote = (t, k) => `<figure class="card quote"><blockquote>${tx('p', k + '.quote', t.quote)}</blockquote><figcaption><i class="initial" aria-hidden="true">${esc(String(t.name || '?').charAt(0))}</i>${tx('strong', k + '.name', t.name)}${tx('span', k + '.note', t.note)}</figcaption></figure>`;
 const faq = (f, k) => `<details class="card faq" data-group="${esc(f.group)}"><summary>${tx('span', k + '.title', f.title)}</summary>${tx('p', k + '.description', f.description)}</details>`;
 const faqs = (c, sel) => (c.items || []).map((f, i) => !sel || (f.group || 'Other') === sel ? faq(f, 'items.' + i) : '').join('');
 const shot = (g, k) => `<figure class="shot">${im(k + '.image', g.image, g.title)}${tx('figcaption', k + '.title', g.title)}</figure>`;
@@ -139,9 +140,9 @@ const V = {
     c => `<div class="fullmap">${map(c)}${wrap(`<div class="card overlay">${head(c)}${list(c, (b, k, i) => i ? '' : place(b, k))}${btn('cta', c.cta, c.ctaLink)}</div>`)}</div>`
   ],
   footer: [
-    c => wrap(`${grid('cols4', `<div>${logo(c)}${tx('p', 'description', c.description)}</div><div><h4>Quick links</h4><nav class="col">${navLinks(c)}</nav></div><div><h4>Contact</h4>${contact(c)}</div><div><h4>Follow</h4>${social(c)}</div>`)}${legal(c)}`),
+    c => wrap(`${grid('cols4', `<div>${logo(c)}${tx('p', 'description', c.description)}</div><div><h4>Quick links</h4><nav class="col">${navLinks(c)}</nav></div><div><h4>Contact</h4>${contact(c)}</div><div><h4>Follow</h4>${social(c)}</div>`)}${mega(c)}${legal(c)}`),
     c => wrap(`<div class="bar">${logo(c)}<nav>${navLinks(c)}</nav>${tx('span', 'phone', c.phone)}</div>${legal(c)}`),
-    c => wrap(`<div class="cta-row">${tx('h2', 'heading', c.heading)}${btn('cta', c.cta, c.ctaLink)}</div>${grid('corp', `<div>${logo(c)}</div><div><h4>Visit</h4>${tx('p', 'address', c.address)}${tx('p', 'hours', c.hours)}</div><div><h4>Explore</h4><nav class="col">${navLinks(c)}</nav></div>`)}<div class="legal">${tx('span', 'copyright', c.copyright)}${social(c)}</div>`),
+    c => wrap(`<div class="cta-row">${tx('h2', 'heading', c.heading)}${btn('cta', c.cta, c.ctaLink)}</div>${grid('corp', `<div>${logo(c)}</div><div><h4>Visit</h4>${tx('p', 'address', c.address)}${tx('p', 'hours', c.hours)}</div><div><h4>Explore</h4><nav class="col">${navLinks(c)}</nav></div>`)}${mega(c)}<div class="legal">${tx('span', 'copyright', c.copyright)}${social(c)}</div>`),
     c => wrap(`${grid('split', `<div>${tx('h2', 'heading', c.heading)}${tx('p', 'description', c.description)}</div><form class="subscribe" data-demo><input type="email" required placeholder="Your email" aria-label="Your email"><button class="btn" type="submit">Subscribe</button><p role="status"></p></form>`)}<div class="bar"><nav>${navLinks(c)}</nav>${social(c)}</div>${legal(c)}`),
     c => wrap(`<div class="centre">${tx('h2', 'heading', c.heading)}<a class="huge" ${href(c.ctaLink)} data-k="phone">${esc(c.phone)}</a>${tx('p', 'address', c.address)}${tx('p', 'hours', c.hours)}${social(c)}${legal(c)}</div>`)
   ]
@@ -230,6 +231,16 @@ function siteRuntime() {
       filter(t.closest('.sec'));
     }
   });
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(list => list.forEach(x => {
+      if (!x.isIntersecting) return;
+      x.target.classList.replace('reveal', 'reveal-in'); io.unobserve(x.target);
+      setTimeout(() => x.target.classList.remove('reveal-in'), 900);
+    }), { rootMargin: '0px 0px -40px' });
+    document.querySelectorAll('.head,.card,.shot,.alt-row,.profile,.feature').forEach(el => {
+      if (!el.closest('.rail') && el.getBoundingClientRect().top > innerHeight) { el.classList.add('reveal'); io.observe(el); }
+    });
+  }
   function filter(sec) {
     const q = sec.querySelector('[data-faq-search]').value.toLowerCase();
     const g = sec.querySelector('[data-chip][aria-pressed="true"]').dataset.chip;
@@ -242,6 +253,6 @@ function siteRuntime() {
     e.target.querySelector('[role="status"]').textContent = 'This form is not connected yet. Please call the clinic.';
   });
 }
-function documentHTML(site, base) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${base ? `<base href="${esc(base)}">` : ''}<title>${esc(site.name)}</title><style>${siteStyles(site)}</style></head><body>${siteHTML(site)}<script>(${siteRuntime})()<\/script></body></html>`;
+function documentHTML(site, base, still) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${base ? `<base href="${esc(base)}">` : ''}<title>${esc(site.name)}</title><style>${siteStyles(site)}</style></head><body>${siteHTML(site)}${still ? '' : `<script>(${siteRuntime})()<\/script>`}</body></html>`;
 }

@@ -18,6 +18,20 @@ let drag = null;          // { type: 'new', cat, v } | { type: 'move', id }
 let openCat = null;
 const openItems = new Set();
 
+/* ---------- editor icons (lucide outlines) ---------- */
+const UI_ICONS = {
+  back: 'M19 12H5M12 19l-7-7 7-7', undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11', redo: 'm15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
+  desktop: 'M4 4h16v11H4zM8 20h8M12 15v5', tablet: 'M6 3h12v18H6zM11 17.5h2', mobile: 'M8 3h8v18H8zM11 17.5h2',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', save: 'M5 3h11l5 5v13H3V5zM7 3v5h8M7 21v-7h10v7', send: 'm22 2-7 20-4-9-9-4zM22 2 11 13',
+  header: 'M3 4h18v16H3zM3 9h18', hero: 'M3 4h18v16H3zM7 9h7M7 13h10', about: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5h.01',
+  gallery: 'M4 4h16v16H4zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM20 15l-5-5L5 20', specialities: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  doctors: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', services: 'M22 12h-4l-3 9L9 3l-3 9H2', news: 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5',
+  testimonials: 'M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', faqs: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
+  location: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0zM9 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0', footer: 'M3 4h18v16H3zM3 15h18', plus: 'M12 5v14M5 12h14'
+};
+const uiIcon = n => `<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${UI_ICONS[n]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', uiIcon(el.dataset.icon)));
+
 /* ---------- model ---------- */
 function newSection(cat, v, overrides) {
   return { id: uid(), cat, v, hidden: false, content: Object.assign(clone(CONTENT[cat]), clone(overrides || {})), style: { desktop: {}, tablet: {}, mobile: {} } };
@@ -94,15 +108,30 @@ function toast(msg) {
 }
 
 /* ---------- dashboard ---------- */
-function thumbnail(box, data) {
+function thumbnail(box, data, mode) {
   const f = document.createElement('iframe');
   f.tabIndex = -1; f.title = 'Design thumbnail'; f.loading = 'lazy';
-  f.srcdoc = documentHTML(data, BASE);
+  f.srcdoc = documentHTML(data, BASE, true);
   box.appendChild(f);
+  const scale = () => box.clientWidth / 1280;
   requestAnimationFrame(() => {
-    const k = box.clientWidth / 1280;
-    f.style.transform = `scale(${k})`;
-    f.style.height = box.clientHeight / k + 'px';
+    f.style.transform = `scale(${scale()})`;
+    f.style.height = box.clientHeight / scale() + 'px';
+  });
+  f.addEventListener('load', () => {
+    const body = f.contentDocument.body;
+    if (!body.firstElementChild) return;
+    if (mode === 'fit') {
+      const h = body.getBoundingClientRect().height, k = scale();
+      f.style.height = h + 'px';
+      box.style.height = Math.max(56, Math.min(230, h * k)) + 'px';
+    } else if (mode === 'scroll') {
+      const k = scale(), h = Math.min(body.scrollHeight, 4200), travel = Math.max(0, h - box.clientHeight / k);
+      f.style.height = h + 'px';
+      const card = box.parentNode;
+      card.addEventListener('mouseenter', () => (f.style.transform = `scale(${k}) translateY(${-travel}px)`));
+      card.addEventListener('mouseleave', () => (f.style.transform = `scale(${k})`));
+    }
   });
 }
 function showDashboard() {
@@ -119,7 +148,7 @@ function showDashboard() {
       <button data-peek="${t.id}">Preview</button>
       ${saved ? `<button class="ghost" data-fresh="${t.id}">Start fresh</button>` : ''}</div></div>`;
     wrapEl.appendChild(card);
-    thumbnail(card.firstElementChild, saved || fromTemplate(t));
+    thumbnail(card.firstElementChild, saved || fromTemplate(t), 'scroll');
   });
 }
 function openEditor(data) {
@@ -140,8 +169,8 @@ const EDIT_CSS = `
 [data-img]{cursor:pointer}
 iframe{pointer-events:none}
 .drop-before{box-shadow:0 -5px 0 0 #0a84ff}.drop-after{box-shadow:0 5px 0 0 #0a84ff}
-.tools{position:absolute;top:8px;right:8px;z-index:40;display:flex;gap:2px;background:#171717;border-radius:9px;padding:3px;width:auto!important;font:12px system-ui}
-.tools button{background:none;border:0;color:#fff;padding:5px 9px;border-radius:6px}.tools button:hover{background:#333}
+.tools{position:absolute;top:10px;right:10px;z-index:40;display:flex;gap:2px;background:#0f1115;border-radius:999px;padding:5px;width:auto!important;font:500 13px system-ui;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
+.tools button{background:none;border:0;color:#fff;padding:7px 13px;border-radius:999px}.tools button:hover{background:#333}
 .handle{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:60px!important;height:10px;background:#0a84ff;border-radius:6px 6px 0 0;cursor:ns-resize;z-index:40}
 .empty{padding:120px 20px;text-align:center;font:15px system-ui;color:#777}`;
 
@@ -323,7 +352,7 @@ function renderCats() {
     showVariants(hits, 'Search results');
     return;
   }
-  $('#cats').innerHTML = CATS.map(([cat, name, v]) => `<li><button data-cat="${cat}" aria-expanded="${openCat === cat}"><span>${name}</span><span class="hint">${v.length} ›</span></button></li>`).join('');
+  $('#cats').innerHTML = CATS.map(([cat, name, v]) => `<li><button data-cat="${cat}" aria-expanded="${openCat === cat}"><i class="cat-ic">${uiIcon(cat)}</i><span>${name}</span><b class="count">${v.length}</b></button></li>`).join('');
 }
 let replaceId = null;
 function openFlyout(cat, replace) {
@@ -343,10 +372,10 @@ function showVariants(entries, title) {
     box.className = 'variant'; box.draggable = true; box.dataset.new = cat; box.dataset.v = v;
     const canReplace = target && target.cat === cat;
     box.innerHTML = `<div class="thumb"></div><div class="variant-foot"><span>${esc(CATS.find(c => c[0] === cat)[2][v])}</span><span>
-      ${canReplace ? `<button data-replace="${v}">Apply</button>` : ''} <button data-add="${cat}" data-v="${v}">Add</button></span></div>`;
+      ${canReplace ? `<button data-replace="${v}">Apply</button>` : ''} <button class="add" data-add="${cat}" data-v="${v}">${uiIcon('plus')}Add</button></span></div>`;
     fly.appendChild(box);
     const s = newSection(cat, v, contentFor(cat));
-    thumbnail(box.firstElementChild, { name: 'thumb', theme: site.theme, sections: [s] });
+    thumbnail(box.firstElementChild, { name: 'thumb', theme: site.theme, sections: [s] }, 'fit');
   });
 }
 function closeFlyout() {
