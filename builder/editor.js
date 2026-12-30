@@ -161,7 +161,7 @@ function scratchCard(wrapEl) {
   const saved = loadSaved(SCRATCH), card = document.createElement('article');
   if (!saved || !saved.sections.length) {
     card.className = 'tpl own';
-    card.innerHTML = `<button class="own-start" data-scratch="new"><b>+</b><strong>Start from scratch</strong><span>Open a blank page, then drag and drop sections onto it.</span></button>`;
+    card.innerHTML = `<button class="own-start" data-scratch="new"><b>+</b><strong>Build from scratch</strong><span>Start with a blank page and drag in the sections you need.</span></button>`;
   } else {
     card.className = 'tpl';
     card.innerHTML = `<div class="thumb"></div><div class="tpl-info"><h2>My own layout</h2><p>Built from scratch</p><div>

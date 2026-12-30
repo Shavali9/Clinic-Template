@@ -112,12 +112,12 @@ function setCustomDevice(d) {
 function customCards(wrapEl) {
   const start = document.createElement('article');
   start.className = 'tpl own';
-  start.innerHTML = `<button class="own-start" data-cx="new"><b>&lt;/&gt;</b><strong>Use your own code</strong><span>Paste a website built outside this builder (HTML, CSS and JavaScript).</span></button>`;
+  start.innerHTML = `<button class="own-start" data-cx="new"><b>&lt;/&gt;</b><strong>Bring your own design</strong><span>Already have a website? Paste its HTML, CSS and JavaScript to preview and download it.</span></button>`;
   wrapEl.prepend(start);
   customList().forEach(s => {
     const card = document.createElement('article');
     card.className = 'tpl';
-    card.innerHTML = `<div class="thumb"></div><div class="tpl-info"><h2>${esc(s.name)}</h2><p>Your own code</p><div>
+    card.innerHTML = `<div class="thumb"></div><div class="tpl-info"><h2>${esc(s.name)}</h2><p>Your own design</p><div>
       <button class="primary" data-cx="open" data-id="${esc(s.id)}">Continue editing</button>
       <button class="ghost" data-cx="ask-delete" data-id="${esc(s.id)}">Delete</button></div></div>`;
     start.after(card);
