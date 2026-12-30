@@ -204,3 +204,25 @@ input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shado
 /* dropdowns: own chevron, same inset everywhere (native arrow sits against the edge) */
 select { appearance: none; -webkit-appearance: none; height: 36px; padding: 0 34px 0 11px; text-overflow: ellipsis; cursor: pointer;
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px; }
+
+/* ===== own code screen ===== */
+.tpl.own { display: flex; padding: 8px; }
+.own-start { flex: 1; flex-direction: column; gap: 10px; min-height: 320px; padding: 28px; background: #fff; border: 1.5px dashed #c9ccd4; border-radius: 14px; text-align: center; }
+.own-start:hover { border-color: var(--blue); filter: none; }
+.own-start b { font: 600 22px ui-monospace, Menlo, monospace; background: var(--text); color: #fff; border-radius: 14px; padding: 14px 16px; }
+.own-start strong { font-size: 17px; }
+.own-start span { color: var(--mute); max-width: 280px; font-weight: 400; }
+#custom { display: grid; height: 100vh; grid-template-columns: minmax(320px, 40%) 1fr; grid-template-rows: 58px minmax(0, 1fr); }
+#customName { width: 230px; background: transparent; border-color: transparent; font-weight: 600; font-size: 14px; }
+#custom .topbar button[data-cx="save"] { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.code-pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--line); }
+.code-head label:first-child { margin-right: auto; }
+.code-head button { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.code-head { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 10px 14px; font-weight: 600; }
+#missing { margin: 0 14px 10px; padding: 9px 12px; border-radius: 9px; background: #fff7e6; border: 1px solid #f2d18b; font-size: 12px; }
+#code { flex: 1; min-height: 0; resize: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px; font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace; background: #fbfbfc; tab-size: 2; }
+#code:focus { box-shadow: inset 0 0 0 2px var(--blue); }
+#customStage { position: relative; overflow: clip; min-width: 0; background: #f0f1f4 radial-gradient(#d3d6dd 1px, transparent 1px) 0 0 / 18px 18px; }
+#customFrame { position: absolute; top: 16px; left: 50%; border: 0; background: #fff; transform-origin: 0 0; border-radius: 14px; box-shadow: 0 0 0 1px rgba(15,17,21,.07), 0 24px 60px -30px rgba(15,17,21,.35); }
+#customEmpty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mute); z-index: 1; }
+@media (max-width: 1180px) { #custom [data-cdev], #customStatus { font-size: 0; gap: 0; } #custom [data-cdev] svg.ui { width: 17px; height: 17px; } }

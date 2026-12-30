@@ -45,6 +45,10 @@ function fromTemplate(t) {
     publishedAt: null
   };
 }
+/* a blank site: default theme, no sections */
+const SCRATCH = 'scratch';
+const blankSite = () => ({ templateId: SCRATCH, name: CONTENT.header.name, theme: clone(TEMPLATES[0].theme), sections: [], publishedAt: null });
+
 /* validate anything coming from storage or an imported file */
 function normalise(s) {
   if (!s || !Array.isArray(s.sections) || !s.theme) throw new Error('Not a builder site file');
@@ -150,6 +154,22 @@ function showDashboard() {
     wrapEl.appendChild(card);
     thumbnail(card.firstElementChild, saved || fromTemplate(t), 'scroll');
   });
+  customCards(wrapEl);
+  scratchCard(wrapEl);
+}
+function scratchCard(wrapEl) {
+  const saved = loadSaved(SCRATCH), card = document.createElement('article');
+  if (!saved || !saved.sections.length) {
+    card.className = 'tpl own';
+    card.innerHTML = `<button class="own-start" data-scratch="new"><b>+</b><strong>Start from scratch</strong><span>Open a blank page, then drag and drop sections onto it.</span></button>`;
+  } else {
+    card.className = 'tpl';
+    card.innerHTML = `<div class="thumb"></div><div class="tpl-info"><h2>My own layout</h2><p>Built from scratch</p><div>
+      <button class="primary" data-scratch="open">Continue editing</button>
+      <button class="ghost" data-scratch="ask-fresh">Start fresh</button></div></div>`;
+  }
+  wrapEl.prepend(card);
+  if (card.firstElementChild.className === 'thumb') thumbnail(card.firstElementChild, saved, 'scroll');
 }
 function openEditor(data) {
   site = data; sel = null; past = []; future = []; snapshot = JSON.stringify(site); tab = 'Content';
@@ -172,7 +192,9 @@ iframe{pointer-events:none}
 .tools{position:absolute;top:10px;right:10px;z-index:40;display:flex;gap:2px;background:#0f1115;border-radius:999px;padding:5px;width:auto!important;font:500 13px system-ui;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
 .tools button{background:none;border:0;color:#fff;padding:7px 13px;border-radius:999px}.tools button:hover{background:#333}
 .handle{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:60px!important;height:10px;background:#0a84ff;border-radius:6px 6px 0 0;cursor:ns-resize;z-index:40}
-.empty{padding:120px 20px;text-align:center;font:15px system-ui;color:#777}`;
+.empty{margin:24px;min-height:calc(100vh - 48px);display:grid;place-content:center;gap:6px;padding:20px;text-align:center;font:15px system-ui;color:#666;border:2px dashed #c9ccd4;border-radius:16px}
+.empty b{font-size:19px;color:#0f1115}
+.empty.over{border-color:#0a84ff;background:#f0f7ff}`;
 
 function initCanvas() {
   const d = cdoc();
@@ -199,7 +221,7 @@ function initCanvas() {
 function renderCanvas() {
   const d = cdoc(), y = frame().contentWindow.scrollY;
   d.getElementById('css').textContent = siteStyles(site) + EDIT_CSS;
-  d.body.innerHTML = siteHTML(site) || '<div class="empty">Drag a component here from the left panel.</div>';
+  d.body.innerHTML = siteHTML(site) || '<div class="empty"><b>Your page is empty</b><span>Click a component on the left, then drag a design here.</span><span>Or press Add on a design.</span></div>';
   d.querySelectorAll('[data-k]').forEach(el => { el.contentEditable = 'true'; el.spellcheck = false; });
   markSelected();
   frame().contentWindow.scrollTo(0, y);
@@ -272,7 +294,7 @@ function startResize(e) {
 }
 
 /* ---------- drag and drop ---------- */
-function clearDrop() { cdoc().querySelectorAll('.drop-before,.drop-after').forEach(n => n.classList.remove('drop-before', 'drop-after')); }
+function clearDrop() { cdoc().querySelectorAll('.drop-before,.drop-after,.empty.over').forEach(n => n.classList.remove('drop-before', 'drop-after', 'over')); }
 function dropTarget(e) {
   const el = e.target.closest && e.target.closest('[data-sid]');
   if (!el) return { el: null, after: true };
@@ -284,6 +306,7 @@ function canvasDragOver(e) {
   e.preventDefault(); clearDrop();
   const { el, after } = dropTarget(e);
   if (el) el.classList.add(after ? 'drop-after' : 'drop-before');
+  else cdoc().querySelector('.empty')?.classList.add('over');
   const w = frame().contentWindow;
   if (e.clientY < 80) w.scrollBy(0, -24);
   else if (e.clientY > w.innerHeight - 80) w.scrollBy(0, 24);
@@ -582,6 +605,12 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset;
+  if (d.scratch === 'ask-fresh') return modal(`<h2>Start a blank page?</h2><p>This replaces the layout you built from scratch. It cannot be undone.</p>
+    <div class="actions-row"><button class="primary" data-scratch="reset">Replace my layout</button><button data-act="closeModal">Cancel</button></div>`);
+  if (d.scratch) {
+    if (d.scratch === 'reset') { localStorage.removeItem(STORE + SCRATCH); $('#modal').close(); }
+    return openEditor(loadSaved(SCRATCH) || blankSite());
+  }
   if (d.use) { $('#preview').close(); const t = TEMPLATES.find(x => x.id === d.use); openEditor(loadSaved(t.id) || fromTemplate(t)); }
   else if (d.peek) { const t = TEMPLATES.find(x => x.id === d.peek); openPreview(loadSaved(t.id) || fromTemplate(t), t.id); }
   else if (d.fresh) {
@@ -662,7 +691,7 @@ document.addEventListener('change', async e => {
   } else if (el.id === 'import') {
     try {
       const data = normalise(JSON.parse(await el.files[0].text()));
-      if (!TEMPLATES.some(t => t.id === data.templateId)) data.templateId = 'modern';
+      if (data.templateId !== SCRATCH && !TEMPLATES.some(t => t.id === data.templateId)) data.templateId = 'modern';
       $('#modal').close(); openEditor(data); toast('Site imported');
     } catch (err) { toast('That is not a valid site file'); }
   } else if (el.dataset.field || el.dataset.style || el.dataset.theme) { commit(); renderProps(); }

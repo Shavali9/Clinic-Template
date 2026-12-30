@@ -13,6 +13,8 @@ Open http://127.0.0.1:8090
 
 ## Notes
 
+- "Use your own code" takes a pasted HTML/CSS/JS page. It runs in a sandboxed frame.
+- "Start from scratch" opens a blank page to fill by drag and drop.
 - Sites are saved in the browser. Use Export / Import to move them.
 - Publish downloads one HTML file. It does not host the site.
 - Contact and newsletter forms are not connected to a backend.

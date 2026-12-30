@@ -67,6 +67,38 @@
   </aside>
 </div>
 
+<div id="custom" hidden>
+  <header class="topbar">
+    <div class="group">
+      <button class="ghost" data-cx="back" data-icon="back">Templates</button>
+      <input id="customName" aria-label="Website name">
+    </div>
+    <div class="group seg" role="group" aria-label="Preview device">
+      <button data-cdev="desktop" data-icon="desktop">Desktop</button>
+      <button data-cdev="tablet" data-icon="tablet">Tablet</button>
+      <button data-cdev="mobile" data-icon="mobile">Mobile</button>
+    </div>
+    <div class="group">
+      <span id="customStatus" role="status"></span>
+      <button data-cx="save" data-icon="save">Save</button>
+      <button class="primary" data-cx="download" data-icon="send">Download</button>
+    </div>
+  </header>
+  <div class="code-pane">
+    <div class="code-head">
+      <label for="code">Your code (HTML, CSS and JavaScript)</label>
+      <button data-cx="sample">Load sample</button>
+      <label class="file">Add files<input type="file" id="codeFiles" multiple accept=".html,.htm,.css,.js,image/*,font/*,.woff,.woff2,.ttf,video/mp4"></label>
+    </div>
+    <p id="missing" hidden></p>
+    <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" placeholder="Paste the whole page here, for example:&#10;&#10;<!doctype html>&#10;<html>&#10;<head>&#10;  <style> /* CSS */ </style>&#10;</head>&#10;<body>&#10;  <h1>Clinic name</h1>&#10;  <script> // JavaScript </script>&#10;</body>&#10;</html>"></textarea>
+  </div>
+  <div id="customStage">
+    <p id="customEmpty">The preview appears here.</p>
+    <iframe id="customFrame" title="Your website preview" sandbox="allow-scripts allow-forms allow-popups allow-modals"></iframe>
+  </div>
+</div>
+
 <dialog id="preview">
   <div class="preview-bar">
     <strong id="previewName"></strong>
@@ -89,6 +121,7 @@
 <script src="data.js"></script>
 <script src="site-css.js"></script>
 <script src="render.js"></script>
+<script src="custom.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>
